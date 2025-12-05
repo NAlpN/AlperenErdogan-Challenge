@@ -1,20 +1,8 @@
 import { getFullnodeUrl } from "@mysten/sui/client";
 import { createNetworkConfig } from "@mysten/dapp-kit";
 
-/**
- * Package ID retrieved from transaction summary, after runnning `sui client publish`
- *
- * Example:
- * ```bash
- *  Published Objects:
- * ┌──
- * │ PackageID: 0xdbd32a4b9802fab3bca9f7c7cb339d9a88d3b271581280cb83df487ce87a65e6
- * │ Version: 1
- * │ Digest: bn8Vs7TgMzhyPN4GtjDdjTfufX67dErp4926bQeCSFr
- * │ Modules: arena, hero, marketplace
- * └──
- */
-const PACKAGE_ID = "";
+const PACKAGE_ID =
+  "0x2cfcede31c91ad31fb5026d0f1bce61c7f82dac66c0f6e685c8bfd32a59d7b28";
 
 const { networkConfig, useNetworkVariable, useNetworkVariables } =
   createNetworkConfig({

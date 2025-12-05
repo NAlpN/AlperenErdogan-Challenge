@@ -1,5 +1,6 @@
 module challenge::arena;
 
+use challenge::hero;
 use challenge::hero::Hero;
 use sui::event;
 
@@ -28,28 +29,55 @@ public struct ArenaCompleted has copy, drop {
 
 public fun create_arena(hero: Hero, ctx: &mut TxContext) {
 
-    // TODO: Create an arena object
-        // Hints:
-        // Use object::new(ctx) for unique ID
-        // Set warrior field to the hero parameter
-        // Set owner to ctx.sender()
-    // TODO: Emit ArenaCreated event with arena ID and timestamp (Don't forget to use ctx.epoch_timestamp_ms(), object::id(&arena))
-    // TODO: Use transfer::share_object() to make it publicly tradeable
+    let arena = Arena {
+        id: object::new(ctx),
+        warrior: hero,
+        owner: tx_context::sender(ctx),
+    };
+
+    let arena_id = object::id(&arena);
+    let ts = tx_context::epoch_timestamp_ms(ctx);
+    event::emit(ArenaCreated {
+        arena_id,
+        timestamp: ts,
+    });
+
+    transfer::share_object(arena);
 }
 
 #[allow(lint(self_transfer))]
 public fun battle(hero: Hero, arena: Arena, ctx: &mut TxContext) {
     
-    // TODO: Implement battle logic
-        // Hints:
-        // Destructure arena to get id, warrior, and owner
-    // TODO: Compare hero.hero_power() with warrior.hero_power()
-        // Hints: 
-        // If hero wins: both heroes go to ctx.sender()
-        // If warrior wins: both heroes go to battle place owner
-    // TODO:  Emit ArenaCompleted event with winner/loser IDs (Don't forget to use object::id(&warrior) or object::id(&hero) ). 
-        // Hints:  
-        // You have to emit this inside of the if else statements
-    // TODO: Delete the battle place ID 
-}
+    let Arena { id, warrior, owner } = arena;
 
+    let hero_power = hero::hero_power(&hero);
+    let warrior_power = hero::hero_power(&warrior);
+
+    let hero_id = object::id(&hero);
+    let warrior_id = object::id(&warrior);
+
+    let sender = tx_context::sender(ctx);
+    let ts = tx_context::epoch_timestamp_ms(ctx);
+
+    if (hero_power > warrior_power) {
+        transfer::public_transfer(warrior, sender);
+        transfer::public_transfer(hero, sender);
+
+        event::emit(ArenaCompleted {
+            winner_hero_id: hero_id,
+            loser_hero_id: warrior_id,
+            timestamp: ts,
+        });
+    } else {
+        transfer::public_transfer(hero, owner);
+        transfer::public_transfer(warrior, owner);
+
+        event::emit(ArenaCompleted {
+            winner_hero_id: warrior_id,
+            loser_hero_id: hero_id,
+            timestamp: ts,
+        });
+    };
+
+    object::delete(id);
+}
